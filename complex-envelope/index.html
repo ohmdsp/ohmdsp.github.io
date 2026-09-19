@@ -13,8 +13,7 @@ x_{c}(t) = \Re\left[a(t) \exp\left(j[2\pi f_{0} t + \theta(t)]\right)\right]
 = \Re\left[a(t) \exp(j2\pi f_{0} t) \exp(j\theta(t))\right].
 $$<p>Let&rsquo;s simplify this a little by splitting out the amplitude and phase components and assigning it to</p>$$ \tilde{x}_{c}(t) = a(t) \exp(j \theta(t)). $$<p>Then, we can rewrite our expression for $x_{c}(t)$ as</p>$$
 x_{c}(t) = \Re\left[\tilde{x}_{c}(t) \exp(j2\pi f_{0} t)\right].
-$$<p>Note that $\tilde{x}<em>{c}(t)$ contains both the amplitude and phase information for $x</em>{c}(t)$, and is
-referred to as the &ldquo;complex envelope&rdquo; of $x_{c}(t)$.</p><p><strong>Second approach:</strong></p><p>The second approach for describing our signal start with expanding our original expression using a trigonometric identity. This gives us</p>$$
+$$<p>Note that \(\tilde{x}_{c}(t)\) contains both the amplitude and phase information for \(x_{c}(t)\), and is referred to as the &ldquo;complex envelope&rdquo; of \(x_{c}(t)\).</p><p><strong>Second approach:</strong></p><p>The second approach for describing our signal start with expanding our original expression using a trigonometric identity. This gives us</p>$$
 x_{c}(t) = a(t)cos(2\pi f_{0}t + \theta(t) )
 $$$$
 x_{c}(t) = a(t)cos(2\pi f_{0}t)cos(\theta(t)) - a(t)sin(2\pi f_{0}t)sin(\theta(t)) .
@@ -31,5 +30,5 @@ $$<p><strong>Summary:</strong></p><p>Clearly, the representations from the first
 \begin{aligned}
 \tilde{x}_{c}(t) &= x_{ci}(t) + j x_{cq}(t)
 \end{aligned}
-$$<p>The in-phase and quadrature components are, respectively, the real and imaginary parts of the complex envelope $\tilde{x}_{c}(t)$.</p></div></div></div></div><footer class=footer><div class=container><p class="small text-center text-muted w-75 mx-auto">&copy 2012–2026 OhmDSP Site&nbsp;⋅
+$$<p>The in-phase and quadrature components are, respectively, the real and imaginary parts of the complex envelope \(\tilde{x}_{c}(t)\).</p></div></div></div></div><footer class=footer><div class=container><p class="small text-center text-muted w-75 mx-auto">&copy 2012–2026 OhmDSP Site&nbsp;⋅
 <a href=../contact>Contact</a>&nbsp;</div></footer><script type=text/javascript src=../lib/jquery/jquery.js></script><script type=text/javascript src=../lib/popper/popper.js></script><script type=text/javascript src=../lib/bootstrap/js/bootstrap.min.js></script><script type=text/javascript src=../lib/lightbox/js/lightbox.js></script><script>var lightboxDescription,lightboxVideo,lightboxInlineIframe,lightbox=GLightbox();lightbox.on("open",e=>{console.log("lightbox opened")}),lightboxDescription=GLightbox({selector:".glightbox2"}),lightboxVideo=GLightbox({selector:".glightbox3"}),lightboxVideo.on("slide_changed",({prev:e,current:t})=>{console.log("Prev slide",e),console.log("Current slide",t);const{slideIndex:s,slideNode:o,slideConfig:i,player:n}=t;n&&(n.ready||n.on("ready",e=>{}),n.on("play",e=>{console.log("Started play")}),n.on("volumechange",e=>{console.log("Volume change")}),n.on("ended",e=>{console.log("Video ended")}))}),lightboxInlineIframe=GLightbox({selector:".glightbox4"})</script><script type=text/javascript src=../lib/back-to-top/vanilla-back-to-top.min.js></script><script>addBackToTop({diameter:56,backgroundColor:"rgb(255, 82, 82)",textColor:"#fff"})</script></body></html>
