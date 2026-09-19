@@ -100,7 +100,7 @@ $$<p>If we write</p>$$
 $$<p>then the real passband signal can be written as</p>$$
 x(t)=x_I(t)\cos(2\pi f_c t)-x_Q(t)\sin(2\pi f_c t).
 $$<p>This decomposition is the standard I/Q representation used throughout
-communication and radar systems.</p><h2 id=short-derivation-for-a-cosine>Short derivation for a cosine</h2><p>Let</p>$$
+communication and radar systems.</p><h2 id=cosine-example>Cosine example</h2><p>Let</p>$$
 x(t)=\cos(2\pi f_0 t).
 $$<p>Its Hilbert transform is</p>$$
 \hat{x}(t)=\sin(2\pi f_0 t).
@@ -133,7 +133,7 @@ that direction.</p><p>If even one negative-frequency component were present, its
 would grow instead of decay, and the sum would diverge and the function
 would fail to be analytic there. So restricting to $f>0$ is precisely the condition that keeps the complex-time extension finite. $x_a(t)$ is the boundary value of that
 extension as $\tau \to 0^+$ — the signal you actually measure is the edge
-of a better-behaved function living just off the real time axis.</p><h2 id=this-should-look-familiar>This should look familiar</h2><p>It&rsquo;s the same logic as the region of convergence (ROC) for a one-sided signal&rsquo;s Laplace or Z-transform: a causal
+of a better-behaved function living just off the real time axis.</p><h2 id=this-will-look-familiar>This will look familiar</h2><p>It&rsquo;s the same logic as the region of convergence (ROC) for a one-sided signal&rsquo;s Laplace or Z-transform: a causal
 signal ($x(t)=0$ for $t&lt;0$, one-sided in <em>time</em>) has a transform that
 converges, and is therefore analytic, only in a half-plane of the
 complex frequency variable $s$ (or outside some radius in $z$). Here the
@@ -144,7 +144,7 @@ $x_a(t) = x(t) + j\hat{x}(t)$ - the in-phase/quadrature signal. But
 because $x_a(z)$ is analytic, its real and imaginary parts aren&rsquo;t free to
 be anything: the Cauchy-Riemann equations lock them into a specific pair
 (harmonic conjugates), and on the real axis that constraint is exactly the
-Hilbert transform relation between $x$ and $\hat{x}$. The Hilbert transform is the transform that falls out once you insist the spectrum is one-sided.</p><h2 id=and-the-loop-closes-with-causality>And the loop closes with causality</h2><p>Run the identical argument with
+Hilbert transform relation between $x$ and $\hat{x}$. The Hilbert transform is the transform that falls out once you insist the spectrum is one-sided.</p><h2 id=closing-the-loop-with-causality>Closing the loop with causality</h2><p>Run the identical argument with
 time and frequency swapped: a causal impulse response $h(t)$ (zero for
 $t&lt;0$) has a Fourier transform $H(\omega)$ that is analytic in the upper
 half of the complex $\omega$-plane, for exactly the same convergence
