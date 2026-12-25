@@ -1,122 +1,113 @@
-%function [Az,El,rho] = gps_azel(theta_e, phi_e, phi_s, hemisphere)
-
-% Computes look angles from observer lat/lon to defined GPS satellite at 
-% given time of applicability.
+function [Az, El, rho] = gps_azel(theta_e, phi_e, t, alm)
+% GPS_AZEL  Look angles from an observer to a GPS satellite.
 %
-% Inputs: 
-%   theta_e -       Observer latitude (eg. 39.0 N)
-%   phi_e -         Observer longitude (eg. 110.0 W)
-%   phi_s -         satellite longitude (eg. 119 for DirectTV 7S) 
-%   hemisphere -    1 = northern hemisphere, 2 = southern hemisphere
+%   [Az, El, rho] = gps_azel(theta_e, phi_e, t, alm)
 %
-% Ouputs:
-%   az -        Satellite azimuth from observer position
-%   el -        Satellite elevation from observer position
-%   rho -       range to satellite from observer position
+% Inputs:
+%   theta_e -   Observer latitude in degrees, north positive  (eg. 39.0)
+%   phi_e   -   Observer longitude in degrees, EAST positive  (eg. -77.0)
+%   t       -   GPS time of week in seconds, in the same week as the almanac
+%   alm     -   Almanac structure (optional, see example below)
 %
+% Outputs:
+%   Az  -   Satellite azimuth in degrees, clockwise from true north (0-360)
+%   El  -   Satellite elevation in degrees (negative = below the horizon)
+%   rho -   Range from observer to satellite in meters
 %
-%   Example of orbital parameters for typical GPS Satellite
+% Called with no inputs, it runs the example below. Works in MATLAB and Octave.
 %
-%   ******** Week 801 almanac for PRN-01 ******** 
-%   ID: 01
-%   Health: 000
-%   Eccentricity: 0.3765106201E-002
-%   Time of Applicability(s): 503808.0000
-%   Orbital Inclination(rad): 0.9617064849
-%   Rate of Right Ascen(r/s): -0.7817468486E-008 
-%   SQRT(A) (m 1/2): 5153.614258
-%   Right Ascen at Week(rad): 0.7017688714E+000 
-%   Argument of Perigee(rad): 0.434909394   
-%   Mean Anom(rad): 0.4480223834E+000
-%   Af0(s): -0.1049041748E-004
-%   Af1(s/s):0.0000000000E+000
-%   week:801
+% Assumes a spherical Earth and a two-body orbit with the almanac nodal rate.
+% This is suitable for antenna pointing, not for precise positioning.
 %
+% Look angle equations follow Satellite Communication Systems, 2nd ed.,
+% M. Richharia.
 %
 % Author: drohm - kickview
 %-------------------------------------------------------------------------
 
+%-Example observer and time
+if nargin < 1, theta_e = 39.0;   end    % latitude (deg, north positive)
+if nargin < 2, phi_e   = -77.0;  end    % longitude (deg, east positive)
+if nargin < 3, t       = 547200; end    % GPS time of week (s)
+
+%-Example orbital parameters: week 801 almanac for PRN-01
+if nargin < 4
+    alm.e         = 0.3765106201e-2;    % eccentricity
+    alm.toa       = 503808;             % time of applicability (s)
+    alm.i         = 0.9617064849;       % orbital inclination (rad)
+    alm.Omega_dot = -0.7817468486e-8;   % rate of right ascension (rad/s)
+    alm.sqrta     = 5153.614258;        % square root of semi-major axis (m^1/2)
+    alm.Omega0    = 0.7017688714;       % right ascension at week start (rad)
+    alm.omega     = 0.434909394;        % argument of perigee (rad)
+    alm.M0        = 0.4480223834;       % mean anomaly at toa (rad)
+end
+
 %-Constants
-R = 6378137;                % equitorial radius of the earth (m) - WGS84
+R       = 6378137;              % equatorial radius of the Earth (m) - WGS84
+mu      = 3.986005e14;          % gravitational parameter (m^3/s^2) - GPS value
+omega_E = 7.2921151467e-5;      % rotation rate of the Earth (rad/s)
 
-%-Example Defined parameters
-a = 5153.614258^2;          % semi-major axis in meters
-hemisphere = 1;
-theta_e = 39.0;             % earth station latitude
-phi_e = 77.0;               % earth station longitude  
-phi_s = 119;                % satellite longitude
-phi_se = phi_s - phi_e;
-e = 0.3765106201e-2;        % eccentricity
-mu = 3.98605*10^14;         % standard gravitational parameter
-n = sqrt(mu/a^3);           % mean motion (average angular rate)
-t0 = 2*pi/mu;               % time of paragee (orbital period)
+%-Step 1: Position in the orbital plane
+a  = alm.sqrta^2;               % semi-major axis (m)
+e  = alm.e;
+n  = sqrt(mu/a^3);              % mean motion (rad/s)
+dt = t - alm.toa;               % time since almanac reference time (s)
+M  = alm.M0 + n*dt;             % mean anomaly (rad)
 
-%-Compute satellite azimuth/elevation from specified earth station using
-%-Richharia's eqs (Satellite Communication Systems, 2nd ed., M. Richharia) 
-%-Step1: Determine mean anomaly M at time t
-M0 = 0.4480223834;
-t = 500000.000 - 503808.0000;
-M = M0 + n*(t-t0);
+% Solve Kepler's equation M = E - e*sin(E) with Newton's method
+E = M;
+for k = 1:20
+    dE = (E - e*sin(E) - M)/(1 - e*cos(E));
+    E  = E - dE;
+    if abs(dE) < 1e-12, break; end
+end
 
-%-Compute E from knowledge of M and e
-% M = E - esinE
-% Starting E
-E = 0.1;
-% Start iteration
-for i = 1:5 
-    E = (M+e*sin(E) - e*cos(E))/(1-e*cos(E));   
-end 
+x0 = a*(cos(E) - e);
+y0 = a*sqrt(1 - e^2)*sin(E);
+r  = sqrt(x0^2 + y0^2);
 
-%-Compute position of satellite in orbital plane
-x0 = a*(cosd(E) - e);
-y0 = a*(1-e^2)^(1/2)*sin(E);
-r = sqrt(x0^2 + y0^2);
+%-Step 2: Transform to the geocentric equatorial coordinate system
+w   = alm.omega;                        % argument of perigee
+Om  = alm.Omega0 + alm.Omega_dot*dt;    % right ascension of ascending node
+inc = alm.i;                            % inclination
 
-%-Step2: Transform to geocentric equatorial coordinate system
-s_omega = 0.434909394;          % argument of perigee
-l_omega = 0.7017688714 ;        % right ascension
-i = 0.9617064849;               % inclination (0-90 degrees), if negative 
-                                % add 180 to right ascension
+Px = cos(w)*cos(Om) - sin(w)*sin(Om)*cos(inc);
+Py = cos(w)*sin(Om) + sin(w)*cos(Om)*cos(inc);
+Pz = sin(w)*sin(inc);
+Qx = -sin(w)*cos(Om) - cos(w)*sin(Om)*cos(inc);
+Qy = -sin(w)*sin(Om) + cos(w)*cos(Om)*cos(inc);
+Qz = cos(w)*sin(inc);
 
-Px = cos(s_omega)*cos(l_omega) - sin(s_omega)*sin(l_omega)*cos(i);
-Py = cos(s_omega)*sin(l_omega) + sin(s_omega)*cos(l_omega)*cos(i);
-Pz = sin(s_omega)*sin(i);
-Qx = -1*sin(s_omega)*cos(l_omega) - cos(s_omega)*sin(l_omega)*cos(i);
-Qy = -1*sin(s_omega)*sin(l_omega) + cos(s_omega)*cos(l_omega)*cos(i);
-Qz = cos(s_omega)*sin(i);
-
-%-Compute satellite position in the geocentric coordinate system
 x = Px*x0 + Qx*y0;
 y = Py*x0 + Qy*y0;
 z = Pz*x0 + Qz*y0;
 
-%-Compute satellite azimuth and elevation from spcified earth station
-alpha = atan(y/x);                          % right ascension
-delta = atan(z/(sqrt(x^2 + y^2)));          % declination(or inclination)
+%-Satellite right ascension, declination and longitude (all in degrees)
+alpha = atan2(y, x)*180/pi;
+delta = atan2(z, sqrt(x^2 + y^2))*180/pi;
+
+% Almanac right ascension is measured from Greenwich at the start of the GPS
+% week, so subtract the rotation of the Earth since then to get longitude.
+phi_s  = alpha - omega_E*t*180/pi;
+phi_se = phi_s - phi_e;
+
+%-Elevation and azimuth
 eta_s = asind( sind(delta)*sind(theta_e) ...
     + cosd(delta)*cosd(theta_e)*cosd(phi_se) );
-El = atand( (sind(eta_s) - R/r)/cosd(eta_s) );
-Az = atand( sind(phi_se)/(cosd(theta_e)*tand(delta) ...
-    - sind(theta_e)*cosd(phi_se)) );
+El = atan2(sind(eta_s) - R/r, cosd(eta_s))*180/pi;
 
-%-Make corrections for hemisphere and earth azimuth quadrant
-if hemisphere == 1          % northern hemisphere
-    if phi_se < 0
-        Az = 180 + Az;
-    elseif phi_se > 0
-        Az = 180 - Az;
-    else
-        Az = Az;
-    end   
-elseif hemisphere == 2      % southern hemisphere
-    if phi_se < 0
-        Az = 360 - Az;
-    elseif phi_se > 0
-        Az = 180 - Az;
-    else
-        Az = Az;
-    end
+% atan2 selects the correct quadrant in both hemispheres
+Az = atan2( sind(phi_se)*cosd(delta), ...
+    cosd(theta_e)*sind(delta) - sind(theta_e)*cosd(delta)*cosd(phi_se) );
+Az = mod(Az*180/pi, 360);
+
+%-Range from observer to satellite
+rho = sqrt(r^2 - R^2*cosd(El)^2) - R*sind(El);
+
+if nargout == 0
+    fprintf('Azimuth:   %8.2f deg\n', Az);
+    fprintf('Elevation: %8.2f deg\n', El);
+    fprintf('Range:     %8.0f km\n', rho/1e3);
+    clear Az El rho
 end
-
-%-Compute range from observer to satellite
-rho = sqrt( r^2 - R^2*cosd(El)^2 ) - R*sind(El);
+end
