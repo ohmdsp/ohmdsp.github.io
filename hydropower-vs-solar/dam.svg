@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="Helvetica, Arial, sans-serif">
+<rect width="800" height="400" fill="#fff"/>
+<path d="M0 95H300V330H0Z" fill="#8fc1e3"/><path d="M400 270H800V330H400Z" fill="#8fc1e3"/>
+<path d="M0 330H800V400H0Z" fill="#b9a68c"/>
+<path d="M290 70H330L430 330H290Z" fill="#8a929a"/>
+<path d="M0 95H290M418 270H800" stroke="#2b6ca3" stroke-width="3"/>
+<path d="M335 95H590" stroke="#555" stroke-width="1.5" stroke-dasharray="7 6"/>
+<path d="M560 103V262" stroke="#c0392b" stroke-width="3"/>
+<path d="M560 96l-8 16h16ZM560 269l-8-16h16Z" fill="#c0392b"/>
+<text x="578" y="192" font-size="30" fill="#c0392b" font-style="italic">Δh</text>
+<g font-size="22" fill="#17364f"><text x="80" y="215">Reservoir</text><text x="600" y="308">River below</text></g>
+<text x="306" y="215" font-size="22" fill="#fff">Dam</text>
+</svg>
