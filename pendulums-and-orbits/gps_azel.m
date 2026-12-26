@@ -22,7 +22,7 @@ function [Az, El, rho] = gps_azel(theta_e, phi_e, t, alm)
 % Look angle equations follow Satellite Communication Systems, 2nd ed.,
 % M. Richharia.
 %
-% Author: drohm - kickview
+% Author: ohmdsp
 %-------------------------------------------------------------------------
 
 %-Example observer and time
