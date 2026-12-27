@@ -13,6 +13,7 @@
 &lt;li&gt;&lt;strong&gt;FMCW Radar Homodyne Processing&lt;/strong&gt;. How mixing the echo with the transmitted chirp gives the range and velocity of a target. Includes MATLAB code. &lt;a href="fmcw-radar-homodyne-processing.pdf"&gt;PDF&lt;/a&gt; · &lt;a href="./fmcw-radar-homodyne-processing/"&gt;Blog post&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;FM/CW Radar Parameter Estimation&lt;/strong&gt;. Estimating the chirp rate, starting frequency, and sweep timing of an FMCW radar from an intercepted signal. &lt;a href="fmcw-radar-parameter-estimation.pdf"&gt;PDF&lt;/a&gt; · &lt;a href="./fmcw-radar-parameter-estimation/"&gt;Blog post&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Modern Navigation Principles and Methods&lt;/strong&gt;. Finding a position from stars, TV satellites, the Moon, and GPS with the same small set of equations, and how accurate each one is. &lt;a href="modern-navigation-principles-and-methods.pdf"&gt;PDF&lt;/a&gt; · &lt;a href="./great-circles-and-small-circles/"&gt;Blog series&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Doppler Shift for a Monostatic Radar&lt;/strong&gt;. Deriving the exact time scaling of an echo from a moving target, and when the usual Doppler formula is not enough. Includes MATLAB code. &lt;a href="doppler-shift-for-a-monostatic-radar.pdf"&gt;PDF&lt;/a&gt; · &lt;a href="./where-the-radar-doppler-formula-comes-from/"&gt;Blog post&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id="conference-papers"&gt;Conference Papers&lt;/h2&gt;
 &lt;p&gt;These links go to the publisher&amp;rsquo;s page for each paper.&lt;/p&gt;
