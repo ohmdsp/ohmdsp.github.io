@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:/landingpage/
+Sitemap: https://ohmdsp.github.io/sitemap.xml
