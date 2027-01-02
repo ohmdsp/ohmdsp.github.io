@@ -43,6 +43,15 @@ def hinge_gradient(w, X, s, lam):
     return g
 
 
+def soft_cost(w, b, X, s, C):
+    return 0.5*w @ w + C*np.sum(np.maximum(0, 1 - s*(X @ w + b)))
+
+
+def soft_gradient(w, b, X, s, C):
+    inside = s*(X @ w + b) < 1
+    return w - C*X[inside].T @ s[inside], -C*np.sum(s[inside])
+
+
 def fit_linear(x, s, lam=0.01, steps=5000):
     X, w = np.column_stack([np.ones(len(x)), x]), np.zeros(x.shape[1] + 1)
     for i in range(steps):
@@ -150,6 +159,21 @@ if __name__ == '__main__':
         w = (a*s) @ x
         print('C = %-6g %.1f%%, %d support vectors, margin %.2f'
               % (C, right(np.sign(score(xt, x, s, a, linear)), st), (a > 1e-9).sum(), 1/np.hypot(*w)))
+
+    w, b, p = np.array([3., 4.]), -5., np.array([3., 4.])
+    far = (w @ p + b)/np.hypot(*w)
+    near = p - far*w/np.hypot(*w)
+    print('\nDistance: score %g, distance %g, nearest point %s, its score %.1e, with w and b doubled %g'
+          % (w @ p + b, far, near, w @ near + b, (2*w @ p + 2*b)/np.hypot(*(2*w))))
+    w, b, h = np.array([0.7, -0.4]), 0.2, 1e-6
+    dw, db = soft_gradient(w, b, x, s, 0.2)
+    test = [(soft_cost(w + h*e, b, x, s, 0.2) - soft_cost(w - h*e, b, x, s, 0.2))/(2*h) for e in np.eye(2)]
+    test.append((soft_cost(w, b + h, x, s, 0.2) - soft_cost(w, b - h, x, s, 0.2))/(2*h))
+    print('two-class gradient error %.1e' % abs(np.r_[dw, db] - test).max())
+    w = fit_linear(x, s, lam=0.01, steps=50000)
+    a = fit_kernel(x, s, linear, C=0.2)
+    v = np.r_[(a*s).sum(), (a*s) @ x]
+    print('lambda 0.01:', w.round(3), ' C = 1/(N lambda) = 0.2:', v.round(3), ' largest difference %.3f' % abs(w - v).max())
 
     f = np.array([2.0, 2.5, -1.0])                  # Class 0 is the right one
     print('\nScores', f, ': SVM loss %.2f, softmax loss %.2f'
