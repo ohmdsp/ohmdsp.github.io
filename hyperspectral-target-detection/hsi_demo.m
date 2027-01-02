@@ -53,7 +53,7 @@ A(hsi.valid_mask == 0) = 0;
 
 %%%%% Score to probability %%%%%
 a = min(max(A, 0), 0.9999);
-p = (1 - exp(-14.2*a./(1 - a))).^2.1;
+p = (1 - exp(-10*a./(1 - a))).^2;
 
 %%%%% Do at least 3 neighbors in a row agree? %%%%%
 dr = [-1 -1 -1 0 1 1 1 0];              % Around the ring, in order
